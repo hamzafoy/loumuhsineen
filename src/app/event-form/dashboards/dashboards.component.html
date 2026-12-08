@@ -8,6 +8,18 @@
         [options]="convertsChartOptions"
         [oneToOne]="oneToOneFlag"
         [(update)]="updateFlag"
+        class="mb-4"
+        />
+    } @else {
+        <mat-progress-spinner [diameter]="150" class="my-3" mode="indeterminate"></mat-progress-spinner>
+    }
+    @if (!isFoodPantryLoading) {
+        <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="foodPantryOptions"
+            [oneToOne]="oneToOneFlag"
+            [update]="updateFlag"
+            class="mt-4"
         />
     } @else {
         <mat-progress-spinner [diameter]="150" class="my-3" mode="indeterminate"></mat-progress-spinner>

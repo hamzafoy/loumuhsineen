@@ -53,6 +53,51 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
         this.chartRef = chart;
     }
+    foodPantryOptions: Highcharts.Options = {
+        chart: {
+            height: 300,
+            width: (this.IsMobileViewport || this.IsTabletViewport) ? 350 : 800,
+            type: 'line'
+        },
+        title: {
+            text: "Food Pantry Donations"
+        },
+        xAxis: {
+            type: 'datetime',
+            title: {
+                text: "Month & Year"
+            },
+            labels: {
+                enabled: true
+            }
+        },
+        yAxis: [
+            {
+                title: { text: "Number of Donations" }
+            },
+            {
+                visible: false,
+                min: 0,
+                max: 10
+            }
+        ],
+        series: [],
+        credits: {
+            enabled: false
+        },
+        tooltip: {
+            formatter: function () {
+                return `
+                <b>${this.series.name}</b><br/>
+                $${this.y}
+                `;
+            }
+        }
+    }
+    isFoodPantryLoading: boolean = true;
+    totalFoodFunds: number = 0;
+    totalFoodDonations: number = 0;
+
     convertsChartOptions: Highcharts.Options = {
         chart: {
             height: 300,
@@ -174,6 +219,72 @@ export class DashboardsComponent implements OnInit, OnDestroy {
             }
             this.isLoading = false;
         });
+        this.getFoodPantryData().subscribe((data) => {
+            console.log('Food Pantry Data:', data);
+
+            this.totalFoodFunds = Number(data.value?.[0]?.[0] ?? 0);
+            this.totalFoodDonations = Number(data.value?.[1]?.[0] ?? 0);
+
+            const timestamps = (data.value?.[2] ?? []) as number[];
+            const fundValues = (data.value?.[3] ?? []) as number[];
+
+            const dateToFunds = timestamps.map((timestamp: number, index: number) => [
+                timestamp,
+                Number(fundValues[index] ?? 0)
+            ]);
+
+            this.foodPantryOptions.xAxis = {
+                type: 'datetime',
+                title: {
+                    text: 'Month & Year'
+                },
+                labels: {
+                    format: '{value:%b %Y}'
+                },
+                min: timestamps[0],
+                max: timestamps[timestamps.length - 1]
+            }
+
+            this.foodPantryOptions.series = [
+              {
+                type: 'line',
+                name: 'Funds',
+                data: dateToFunds,
+                color: '#FF0000'
+              },
+              {
+                type: 'column',
+                name: 'KPI',
+                data: [[timestamps[timestamps.length - 1], 10]],
+                yAxis: 1,
+                color: 'transparent',
+                showInLegend: false,
+                enableMouseTracking: false,
+                dataLabels: {
+                  enabled: true,
+                  align: 'right',
+                  verticalAlign: 'top',
+                  x: 25,
+                  y: -15,
+                  formatter: () => `
+                    <b style="font-size:16px">$${this.totalFoodFunds.toFixed(2)}</b>
+                    <br/><i>Funds</i>
+                    <br/><b style="font-size:16px">${this.totalFoodDonations}</b>
+                    <br/><i>Total Donations</i>
+                  `,
+                  useHTML: true
+                }
+              }
+            ];
+
+            if (this.chartRef) {
+                this.chartRef.update(this.foodPantryOptions, true, true);
+            } else {
+                this.updateFlag = true;
+            }
+            this.isFoodPantryLoading = false;
+        });
+
     }
 
     ngOnDestroy() {
@@ -183,6 +294,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
 
     getConvertGiftBoxes(): Observable<any> {
             return this.http.get('https://script.google.com/macros/s/AKfycbxQDwmIW5CpNNMp6UgGTHJ9J6kFAYWFqyFNBcmWR3dp-vOmyRsfwcz9AMJdh3pMF7lt/exec');
+    }
+
+    getFoodPantryData(): Observable<any> {
+        return this.http.get(`https://script.google.com/macros/s/AKfycbyPROGg0Wc1J8iudWuLrMU7erbStRA4XitcKcjbSIWvoxOPI_ztU6H8ZDioPALVAlw3/exec`);
     }
 
 }
