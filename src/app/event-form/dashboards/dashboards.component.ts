@@ -73,7 +73,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
         },
         yAxis: [
             {
-                title: { text: "Number of Donations" }
+                title: { text: "Funds Donated" }
             },
             {
                 visible: false,
@@ -262,9 +262,9 @@ export class DashboardsComponent implements OnInit, OnDestroy {
                 enableMouseTracking: false,
                 dataLabels: {
                   enabled: true,
-                  align: 'right',
+                  align: 'left',
                   verticalAlign: 'top',
-                  x: 25,
+                  x: -180,
                   y: -15,
                   formatter: () => `
                     <b style="font-size:16px">$${this.totalFoodFunds.toFixed(2)}</b>
