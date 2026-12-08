@@ -44,15 +44,8 @@ export class DashboardsComponent implements OnInit, OnDestroy {
         return this.layoutService.isXLarge;
     }
 
-    totalBoxes: number = 0;
-    totalFunds: number = 0;
 
-    // Highcharts configuration
-    Highcharts: typeof Highcharts = Highcharts;
-    chartRef!: Highcharts.Chart;
-    chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
-        this.chartRef = chart;
-    }
+    //Food Pantry Dashboard Config & Vars
     foodPantryOptions: Highcharts.Options = {
         chart: {
             height: 300,
@@ -73,7 +66,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
         },
         yAxis: [
             {
-                title: { text: "Funds Donated" }
+                title: { text: "Funds Donated" },
+                labels: {
+                    format: '${value:,.0f}'
+                }
             },
             {
                 visible: false,
@@ -97,7 +93,18 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     isFoodPantryLoading: boolean = true;
     totalFoodFunds: number = 0;
     totalFoodDonations: number = 0;
+    // Highcharts configuration
+    FPHighcharts: typeof Highcharts = Highcharts;
+    FPchartRef!: Highcharts.Chart;
+    FPchartCallback: Highcharts.ChartCallbackFunction = (chart) => {
+        this.FPchartRef = chart;
+    }
+    FPupdateFlag: boolean = false;
+    FPoneToOneFlag: boolean = true;
 
+
+
+    //Convert Gift Dashboard Config & Vars
     convertsChartOptions: Highcharts.Options = {
         chart: {
             height: 300,
@@ -189,6 +196,14 @@ export class DashboardsComponent implements OnInit, OnDestroy {
             }
         }
     }
+    totalBoxes: number = 0;
+    totalFunds: number = 0;
+    // Highcharts configuration
+    Highcharts: typeof Highcharts = Highcharts;
+    chartRef!: Highcharts.Chart;
+    chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
+        this.chartRef = chart;
+    }
     updateFlag: boolean = false;
     oneToOneFlag: boolean = true;
     isLoading: boolean = true;
@@ -220,8 +235,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
             this.isLoading = false;
         });
         this.getFoodPantryData().subscribe((data) => {
-            console.log('Food Pantry Data:', data);
-
             this.totalFoodFunds = Number(data.value?.[0]?.[0] ?? 0);
             this.totalFoodDonations = Number(data.value?.[1]?.[0] ?? 0);
 
@@ -264,7 +277,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
                   enabled: true,
                   align: 'left',
                   verticalAlign: 'top',
-                  x: -180,
+                  x: -280,
                   y: -15,
                   formatter: () => `
                     <b style="font-size:16px">$${this.totalFoodFunds.toFixed(2)}</b>
@@ -277,10 +290,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
               }
             ];
 
-            if (this.chartRef) {
-                this.chartRef.update(this.foodPantryOptions, true, true);
+            if (this.FPchartRef) {
+                this.FPchartRef.update(this.foodPantryOptions, true, true);
             } else {
-                this.updateFlag = true;
+                this.FPupdateFlag = true;
             }
             this.isFoodPantryLoading = false;
         });

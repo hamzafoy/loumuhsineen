@@ -11,17 +11,17 @@
         class="mb-4"
         />
     } @else {
-        <mat-progress-spinner [diameter]="150" class="my-3" mode="indeterminate"></mat-progress-spinner>
+        <mat-progress-spinner [diameter]="150" class="my-3 mb-4" mode="indeterminate"></mat-progress-spinner>
     }
     @if (!isFoodPantryLoading) {
         <highcharts-chart
-            [Highcharts]="Highcharts"
+            [Highcharts]="FPHighcharts"
             [options]="foodPantryOptions"
-            [oneToOne]="oneToOneFlag"
-            [update]="updateFlag"
+            [oneToOne]="FPoneToOneFlag"
+            [update]="FPupdateFlag"
             class="mt-4"
         />
     } @else {
-        <mat-progress-spinner [diameter]="150" class="my-3" mode="indeterminate"></mat-progress-spinner>
+        <mat-progress-spinner [diameter]="150" class="my-3 mt-4" mode="indeterminate"></mat-progress-spinner>
     }
 </div>
